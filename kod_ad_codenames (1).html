@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kod Adı (Codenames) — GERİZEKALILAR vs ZEKALILAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090e1a;
+      --panel-dark: #111827;
+      --red-neon: #f43f5e;
+      --blue-neon: #3b82f6;
+      --neutral-card: #efe2c6;
+      --black-card: #09090b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #172038 0%, #090e1a 50%, #070b14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Neon glows */
+    .glow-red {
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.35), inset 0 0 12px rgba(244, 63, 94, 0.12);
+    }
+    .glow-blue {
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.35), inset 0 0 12px rgba(59, 130, 246, 0.12);
+    }
+    .glow-amber {
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Card styles */
+    .codename-card {
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.25s ease, border-color 0.25s ease;
+      user-select: none;
+    }
+    .codename-card.clickable:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 0 15px rgba(255, 255, 255, 0.12);
+      z-index: 10;
+    }
+    .codename-card.clickable:active {
+      transform: scale(0.97);
+    }
+
+    /* Unrevealed neutral card (for guessers) */
+    .card-hidden {
+      background: linear-gradient(145deg, #1e293b 0%, #151e2e 100%);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      color: #f1f5f9;
+    }
+
+    /* Spymaster unrevealed key overlays (HIGH CONTRAST) */
+    .card-key-red {
+      background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%);
+      border: 3px solid #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+    .card-key-blue {
+      background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%);
+      border: 3px solid #93c5fd;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .card-key-neutral {
+      background: linear-gradient(145deg, #efe2c6 0%, #e4d1aa 100%);
+      border: 3px solid #b89f72;
+      color: #3f2e18;
+      box-shadow: 0 4px 12px rgba(184, 159, 114, 0.28);
+    }
+    .card-key-black {
+      background: repeating-linear-gradient(
+        -45deg,
+        #09090b,
+        #09090b 10px,
+        #18181b 10px,
+        #18181b 20px
+      );
+      border: 3px solid #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.65), inset 0 0 14px rgba(250, 204, 21, 0.22);
+    }
+
+    /* Revealed cards (HIGH CONTRAST + CLEARLY DISTINGUISHED FROM UNREVEALED) */
+    .card-revealed-red {
+      background: linear-gradient(145deg, #dc2626 0%, #7f1d1d 100%);
+      border: 3px solid #fecaca;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+    }
+    .card-revealed-blue {
+      background: linear-gradient(145deg, #2563eb 0%, #1e3a8a 100%);
+      border: 3px solid #bfdbfe;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    }
+    .card-revealed-neutral {
+      background: linear-gradient(145deg, #efe2c6 0%, #d8c296 100%);
+      border: 3px solid #b89f72;
+      color: #3f2e18;
+      box-shadow: 0 4px 14px rgba(184, 159, 114, 0.35);
+    }
+    .card-revealed-black {
+      background: linear-gradient(145deg, #09090b 0%, #18181b 100%);
+      border: 3px solid #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.85), inset 0 0 18px rgba(239, 68, 68, 0.35);
+    }
+
+    /* Subtle dimming for revealed cards in Spymaster view so unrevealed stand out */
+    .card-revealed-spymaster {
+      opacity: 0.58;
+      filter: saturate(0.75);
+    }
+
+    /* Card reveal pop animation */
+    @keyframes cardPop {
+      0% { transform: scale(0.85) rotateX(25deg); }
+      60% { transform: scale(1.06) rotateX(0deg); }
+      100% { transform: scale(1); }
+    }
+    .animate-card-pop {
+      animation: cardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Timeout flashing alert */
+    @keyframes timeoutFlash {
+      0%, 100% {
+        background-color: rgba(220, 38, 38, 0.95);
+        box-shadow: 0 0 28px rgba(239, 68, 68, 0.85);
+        transform: scale(1);
+      }
+      50% {
+        background-color: rgba(245, 158, 11, 0.95);
+        box-shadow: 0 0 36px rgba(245, 158, 11, 0.95);
+        transform: scale(1.04);
+      }
+    }
+    .timeout-alert {
+      animation: timeoutFlash 0.85s ease-in-out infinite;
+    }
+
+    /* Special Overlay Animations */
+    @keyframes sadWobble {
+      0% { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+      40% { transform: scale(1.05) rotate(3deg); opacity: 1; }
+      65% { transform: scale(0.98) rotate(-2deg); }
+      85% { transform: scale(1.02) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .anim-neutral {
+      animation: sadWobble 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes cheekyBounce {
+      0% { transform: scale(0.4) translateY(60px); opacity: 0; }
+      35% { transform: scale(1.15) translateY(-15px) rotate(-4deg); opacity: 1; }
+      55% { transform: scale(0.95) translateY(5px) rotate(4deg); }
+      75% { transform: scale(1.08) translateY(-6px) rotate(-2deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    .anim-opponent {
+      animation: cheekyBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes blackGlitch {
+      0% { transform: scale(0.5); opacity: 0; filter: hue-rotate(0deg); }
+      20% { transform: scale(1.2) translate(-8px, 4px); opacity: 1; filter: contrast(180%); }
+      35% { transform: scale(0.95) translate(8px, -6px); filter: invert(15%); }
+      50% { transform: scale(1.12) translate(-5px, -3px); filter: contrast(140%); }
+      65% { transform: scale(1.02) translate(4px, 3px); filter: none; }
+      100% { transform: scale(1) translate(0, 0); opacity: 1; }
+    }
+    .anim-black {
+      animation: blackGlitch 0.75s ease-out forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* Button bubble / arcade polish */
+    .btn-game {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-game:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-white">
+
+  <!-- Confetti / Fireworks Canvas for Winner Celebration -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[75] hidden"></canvas>
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass border-b border-white/10 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-purple-600 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/25 font-black text-lg">
+            🔗
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base sm:text-xl tracking-tight leading-none text-white">
+              KOD ADI <span class="text-xs font-semibold text-slate-400 hidden sm:inline">CODENAMES</span>
+            </h1>
+            <p id="headerSubtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5">🔴 GERİZEKALILAR vs 🔵 ZEKALILAR</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Room Badge (visible in online mode) -->
+          <div id="headerRoomBadge" class="hidden items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+            <span class="text-slate-400 hidden sm:inline">ODA:</span>
+            <span id="headerRoomCode" class="font-mono text-amber-400 tracking-widest text-sm">----</span>
+            <button onclick="copyInviteLink()" title="Davet Linkini Kopyala" class="ml-1 text-slate-300 hover:text-white bg-slate-700/80 hover:bg-slate-600 rounded-lg px-2 py-0.5 text-[11px] transition">
+              🔗 Kopyala
+            </button>
+          </div>
+
+          <!-- Sound Toggle -->
+          <button id="soundToggleBtn" onclick="toggleSound()" title="Ses Efektleri" class="btn-game p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:bg-slate-700 text-sm font-semibold">
+            🔊
+          </button>
+
+          <!-- Settings Button -->
+          <button onclick="openSettingsModal()" class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-100 hover:bg-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">Oyun Ayarları</span>
+          </button>
+
+          <!-- Leave / Home Button (visible when not on landing) -->
+          <button id="leaveBtn" onclick="confirmLeaveToHome()" class="hidden btn-game px-2.5 sm:px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 hover:bg-rose-900/80 text-xs sm:text-sm font-semibold">
+            🚪 Çık
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: LANDING / MODE SELECTION                          -->
+    <!-- ========================================================= -->
+    <main id="viewLanding" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-4xl">
+        <div class="text-center mb-8 sm:mb-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold text-amber-300 mb-4">
+            <span>✨</span> 5×5 Kelime Tablosu • AI Kelime Üretici • Canlı Çoklu Oda
+          </div>
+          <h2 class="font-display text-4xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-white to-blue-400 mb-3">
+            KOD ADI
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+            <span class="text-rose-400 font-bold">🔴 GERİZEKALILAR</span> ve <span class="text-blue-400 font-bold">🔵 ZEKALILAR</span> karşı karşıya!
+            Başkanların tek kelimelik ipuçlarıyla takımının kartlarını bul, siyah karttan uzak dur.
+          </p>
+        </div>
+
+        <!-- Mode Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Online Mode Card -->
+          <div class="glass rounded-3xl p-6 sm:p-7 border border-blue-500/25 hover:border-blue-400/50 transition flex flex-col justify-between shadow-2xl">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-2xl mb-4">
+                🌐
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white mb-1.5">Online (Çoklu Oda)</h3>
+              <p class="text-slate-400 text-sm mb-5">
+                Herkes kendi telefonundan veya bilgisayarından bağlanır. Başkanların ekranında renkli harita her zaman açıktır, tahminciler sadece kelimeleri görür.
+              </p>
+
+              <!-- Player Name Input for Online -->
+              <div class="mb-4">
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Oyuncu Adın</label>
+                <input id="onlinePlayerNameInput" type="text" maxlength="20" placeholder="Örn: Ahmet, Zeynep..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm font-medium" />
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <button onclick="createOnlineRoom()" id="createRoomBtn" class="btn-game w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2">
+                <span>🚀</span> Yeni Online Oda Kur
+              </button>
+
+              <div class="flex items-center gap-2">
+                <input id="joinRoomCodeInput" type="text" maxlength="4" placeholder="4 Haneli Kod (Örn: K7M2)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 uppercase font-mono tracking-widest text-sm focus:outline-none focus:border-blue-500" />
+                <button onclick="joinOnlineRoom()" id="joinRoomBtn" class="btn-game px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm whitespace-nowrap">
+                  Odaya Gir
+                </button>
+              </div>
+              <p id="firebaseStatusNote" class="text-[11px] text-slate-400 text-center"></p>
+            </div>
+          </div>
+
+          <!-- Pass & Play Mode Card -->
+          <div class="glass rounded-3xl p-6 sm:p-7 border border-rose-500/25 hover:border-rose-400/50 transition flex flex-col justify-between shadow-2xl">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-2xl mb-4">
+                📱
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white mb-1.5">Tek Ekran (Pass & Play)</h3>
+              <p class="text-slate-400 text-sm mb-5">
+                Aynı ortamda tek cihazdan oynayın. Sıradaki Başkan gizli harita butonuyla renklere bakar, ipucunu verdiğinde harita otomatik kapanır ve ekran takıma geçer.
+              </p>
+
+              <ul class="space-y-2 text-xs text-slate-300 mb-6">
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> Lobide isim yazma, takım ve 👑 Başkan seçimi</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> İpucu onaylanınca otomatik kapanan gizli harita</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> İnternet bağlantısı olmadan da tam oynanabilir</li>
+              </ul>
+            </div>
+
+            <button onclick="startLocalLobby()" class="btn-game w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold text-sm shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2">
+              <span>🎮</span> Tek Ekran Lobisini Aç
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: SETUP LOBBY (ONLINE & TEK EKRAN)                  -->
+    <!-- ========================================================= -->
+    <main id="viewLobby" class="hidden flex-1 p-3 sm:p-6">
+      <div class="max-w-5xl mx-auto space-y-5">
+
+        <!-- Lobby Header Bar -->
+        <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="lobbyModeBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                🌐 ONLINE LOBİ
+              </span>
+              <span id="lobbyWordSourceBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 border border-slate-700">
+                🎲 Rastgele Deste
+              </span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">Kurulum Lobisi</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Takımınızı seçin, her iki takım için 1'er 👑 Başkan belirleyin ve oyunu başlatın.</p>
+          </div>
+
+          <!-- Online Room Share Box -->
+          <div id="lobbyOnlineShareBox" class="hidden flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-900/80 border border-slate-700/80 p-3 rounded-xl">
+            <div class="text-center sm:text-left px-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">ODA KODU</div>
+              <div id="lobbyRoomCodeDisplay" class="font-mono text-2xl font-black text-amber-400 tracking-widest">----</div>
+            </div>
+            <button onclick="copyInviteLink()" class="btn-game px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>🔗</span> Davet Linkini Kopyala
+            </button>
+          </div>
+        </div>
+
+        <!-- Online Self-Rename Bar -->
+        <div id="onlineSelfControls" class="hidden glass rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1">
+            <span class="text-xs font-bold text-slate-400 whitespace-nowrap">İsmin:</span>
+            <input id="lobbySelfNameInput" type="text" maxlength="20" class="flex-1 sm:max-w-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-blue-500" />
+            <button onclick="updateOnlineSelfName()" class="btn-game px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+              ✏️ Değiştir
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchOnlineTeam('red')" class="btn-game flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 text-rose-200 text-xs font-bold">
+              🔴 GERİZEKALILAR'a Geç
+            </button>
+            <button onclick="switchOnlineTeam('blue')" class="btn-game flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/50 text-blue-200 text-xs font-bold">
+              🔵 ZEKALILAR'a Geç
+            </button>
+          </div>
+        </div>
+
+        <!-- Local Add Player Bar -->
+        <div id="localAddPlayerBar" class="hidden glass rounded-2xl p-4">
+          <form onsubmit="addLocalPlayer(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="localPlayerNameInput" type="text" maxlength="20" placeholder="Oyuncu adı yazın (Örn: Mert, Selin...)" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-rose-500" />
+            <select id="localPlayerTeamSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:outline-none">
+              <option value="red">🔴 GERİZEKALILAR</option>
+              <option value="blue">🔵 ZEKALILAR</option>
+            </select>
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm whitespace-nowrap">
+              ➕ Oyuncu Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Teams Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Red Team Panel -->
+          <div class="glass rounded-2xl p-4 sm:p-5 border border-rose-500/35 glow-red">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-rose-500/20">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🔴</span>
+                <h3 class="font-display text-lg sm:text-xl font-black text-rose-400 tracking-wide">GERİZEKALILAR</h3>
+              </div>
+              <span id="redCountBadge" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/30 text-rose-200 text-xs font-bold">0 Oyuncu</span>
+            </div>
+            <div id="lobbyRedPlayers" class="space-y-2 min-h-[120px]"></div>
+          </div>
+
+          <!-- Blue Team Panel -->
+          <div class="glass rounded-2xl p-4 sm:p-5 border border-blue-500/35 glow-blue">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-blue-500/20">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🔵</span>
+                <h3 class="font-display text-lg sm:text-xl font-black text-blue-400 tracking-wide">ZEKALILAR</h3>
+              </div>
+              <span id="blueCountBadge" class="px-2.5 py-1 rounded-lg bg-blue-950/80 border border-blue-500/30 text-blue-200 text-xs font-bold">0 Oyuncu</span>
+            </div>
+            <div id="lobbyBluePlayers" class="space-y-2 min-h-[120px]"></div>
+          </div>
+        </div>
+
+        <!-- Deck Selection Strip in Lobby (Random vs Topic Picker) -->
+        <div class="glass rounded-2xl p-4 border border-purple-500/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-xl shrink-0">🃏</div>
+            <div>
+              <h4 class="font-bold text-sm text-white">Kelime Destesi Seçimi</h4>
+              <p class="text-xs text-slate-400">Oyun varsayılan olarak 300+ Türkçe kelimeden rastgele 25 kart dağıtır. İstersen konu seçebilirsin.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="selectRandomDeck(false)" class="btn-game flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-1.5">
+              <span>🎲</span> Rastgele Kartlar
+            </button>
+            <button onclick="openTopicModal()" class="btn-game flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-1.5 shadow-lg shadow-purple-600/25">
+              <span>🎯</span> Konu Seç
+            </button>
+          </div>
+        </div>
+
+        <!-- Start Game Action Footer -->
+        <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div id="lobbyValidationMsg" class="text-xs sm:text-sm font-medium text-amber-300 flex items-center gap-2">
+            <span>⚠️</span> Her iki takımda da 1'er 👑 Başkan seçilmelidir.
+          </div>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button onclick="openSettingsModal()" class="btn-game flex-1 sm:flex-none px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm">
+              ⚙️ Ayarlar
+            </button>
+            <button id="startGameBtn" onclick="startGame()" class="btn-game flex-1 sm:flex-none px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30">
+              🚀 Oyunu Başlat
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ACTIVE GAME BOARD                                 -->
+    <!-- ========================================================= -->
+    <main id="viewGame" class="hidden flex-1 p-2.5 sm:p-4 lg:p-5">
+      <div class="max-w-7xl mx-auto space-y-3 sm:space-y-4">
+
+        <!-- Top Scoreboard, Turn Indicator & Timer Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+          <!-- Left: Red Team Score -->
+          <div id="scoreCardRed" class="lg:col-span-3 glass rounded-2xl p-3 sm:p-3.5 border border-rose-500/30 flex items-center justify-between transition">
+            <div>
+              <div class="text-[11px] font-bold text-rose-400 tracking-wider uppercase flex items-center gap-1">
+                <span>🔴</span> GERİZEKALILAR
+              </div>
+              <div id="redSpymasterLabel" class="text-xs text-slate-400 mt-0.5 truncate max-w-[160px]">👑 Başkan: -</div>
+            </div>
+            <div class="text-right">
+              <div id="redRemainingCount" class="font-display text-3xl font-black text-rose-400 leading-none">9</div>
+              <div class="text-[10px] text-slate-400 font-semibold">Kalan Kart</div>
+            </div>
+          </div>
+
+          <!-- Center: Turn Banner & Timer -->
+          <div class="lg:col-span-6 glass rounded-2xl p-3 sm:p-3.5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-center sm:text-left">
+              <div id="turnTeamBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                🔴 GERİZEKALILAR SIRASI
+              </div>
+              <div id="turnPhaseText" class="text-sm sm:text-base font-bold text-white mt-1">
+                👑 Başkan ipucu hazırlıyor...
+              </div>
+            </div>
+
+            <!-- Timer + Flashing Timeout Alert -->
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div id="timeoutBanner" class="hidden timeout-alert px-3 py-1.5 rounded-xl text-white font-black text-xs sm:text-sm tracking-wide whitespace-nowrap">
+                ⏰ SÜRE BİTTİ!
+              </div>
+              <div id="timerBox" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-center min-w-[82px]">
+                <div id="timerDisplay" class="font-mono text-xl sm:text-2xl font-black text-white leading-none">01:00</div>
+                <div id="timerPhaseLabel" class="text-[10px] text-slate-400 font-semibold mt-0.5">İpucu Süresi</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Blue Team Score -->
+          <div id="scoreCardBlue" class="lg:col-span-3 glass rounded-2xl p-3 sm:p-3.5 border border-blue-500/30 flex items-center justify-between transition">
+            <div>
+              <div class="text-[11px] font-bold text-blue-400 tracking-wider uppercase flex items-center gap-1">
+                <span>🔵</span> ZEKALILAR
+              </div>
+              <div id="blueSpymasterLabel" class="text-xs text-slate-400 mt-0.5 truncate max-w-[160px]">👑 Başkan: -</div>
+            </div>
+            <div class="text-right">
+              <div id="blueRemainingCount" class="font-display text-3xl font-black text-blue-400 leading-none">8</div>
+              <div class="text-[10px] text-slate-400 font-semibold">Kalan Kart</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role & Action Control Bar (Clue Input / Active Clue Display / Pass Button / Local Secret Map) -->
+        <div id="actionBar" class="glass rounded-2xl p-3 sm:p-4 border border-white/10">
+          <!-- Dynamically populated based on phase, mode, and role -->
+        </div>
+
+        <!-- Deck Quick Controls & Active Deck Badge (In-Game) -->
+        <div class="glass rounded-2xl px-3.5 py-2.5 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-400">Aktif Deste:</span>
+            <span id="gameWordSourceBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700">
+              🎲 Rastgele Deste
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="selectRandomDeck(true)" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs flex items-center gap-1.5">
+              <span>🎲</span> Rastgele Kartlar
+            </button>
+            <button onclick="openTopicModal()" class="btn-game px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold text-xs flex items-center gap-1.5">
+              <span>🎯</span> Konu Seç
+            </button>
+          </div>
+        </div>
+
+        <!-- Local Spymaster Warning Banner (Only visible when Tek Ekran secret map is toggled ON) -->
+        <div id="localMapWarningBanner" class="hidden rounded-2xl p-3 bg-amber-500/20 border-2 border-amber-400 text-amber-100 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <span class="text-lg">👁️</span>
+            <span id="localMapWarningText">GİZLİ HARİTA AÇIK — Sadece Başkan bakmalıdır! İpucu onaylanınca otomatik kapanır.</span>
+          </div>
+          <button onclick="toggleLocalSpymasterMap(false)" class="btn-game px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs whitespace-nowrap">
+            🙈 Gizle
+          </button>
+        </div>
+
+        <!-- 5x5 WORD BOARD -->
+        <div id="gameBoard" class="grid grid-cols-5 gap-1.5 sm:gap-2.5 md:gap-3">
+          <!-- 25 Cards rendered here -->
+        </div>
+
+        <!-- COLOR LEGEND (RENK ANAHTARI) -->
+        <div class="glass rounded-2xl px-3.5 py-2.5 border border-white/10 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-bold">
+          <span class="text-slate-400 uppercase tracking-wider text-[11px]">Renk Anahtarı:</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 text-white border border-red-300/60">🔴 Kırmızı</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white border border-blue-300/60">🔵 Mavi</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#efe2c6] text-[#3f2e18] border border-[#b89f72]">⬜ Boş (Bej)</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#09090b] text-[#fef08a] border-2 border-[#facc15]">☠️ Siyah (Direkt Eler)</span>
+        </div>
+
+        <!-- CLUE HISTORY STRIP (Directly below the 5x5 board) -->
+        <div class="glass rounded-2xl p-3 sm:p-4 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+              <span>📜</span> İpucu Geçmişi Şeridi
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="yourRoleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"></span>
+              <button id="gameEndNewRoundBtn" onclick="openWinnerOverlayFromBoard()" class="hidden btn-game px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+                🏆 Sonuç Ekranı
+              </button>
+            </div>
+          </div>
+          <div id="clueHistoryStrip" class="flex items-center gap-2 overflow-x-auto pb-1 min-h-[38px]">
+            <span class="text-xs text-slate-500 italic">Henüz ipucu verilmedi...</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ⚙️ OYUN AYARLARI                                    -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl w-full max-w-lg border border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+        <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+          <span>⚙️</span> Kod Adı — Oyun Ayarları
+        </h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Timer Settings -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">⏱️ Süre Ayarları</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">İpucu Verme Süresi (sn)</label>
+              <input id="settingClueDuration" type="number" min="10" max="600" step="5" value="60" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tahmin Etme Süresi (sn)</label>
+              <input id="settingGuessDuration" type="number" min="10" max="600" step="5" value="60" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+            ⏰ Süre bittiğinde sıra otomatik geçmez; ekranda yanıp sönen <strong>SÜRE BİTTİ!</strong> uyarısı çıkar.
+          </p>
+        </div>
+
+        <!-- Rule Toggles -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">📜 Oyun Kuralları</h4>
+          <label class="flex items-start gap-3 bg-slate-900/70 border border-slate-700/80 rounded-xl p-3.5 cursor-pointer hover:border-slate-500 transition">
+            <input id="settingBonusGuess" type="checkbox" class="mt-0.5 w-5 h-5 rounded accent-blue-500 cursor-pointer" />
+            <div>
+              <div class="text-sm font-bold text-white">+1 Bonus Tahmin Hakkı</div>
+              <div class="text-xs text-slate-400 mt-0.5">
+                Varsayılan olarak kapalıdır. Açıldığında takım, verilen ipucu sayısından 1 fazla kart tahmin edebilir.
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- AI 25 Word Generator inside Settings -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-purple-300">🤖 AI 25 Kelime Üretici</h4>
+          <div class="bg-purple-950/30 border border-purple-500/30 rounded-xl p-3.5 space-y-2.5">
+            <p class="text-xs text-slate-300">Bir tema girerek 25 kelimelik yeni Türkçe tablo oluşturabilirsin:</p>
+            <div class="flex gap-2">
+              <input id="settingsAiThemeInput" type="text" maxlength="40" placeholder="Örn: Futbol, Tarih, Bilim, Ankara..." class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-purple-500" />
+              <button id="settingsAiGenBtn" onclick="generateAiWordsFromInput('settingsAiThemeInput', 'settingsAiGenBtn')" class="btn-game px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm whitespace-nowrap">
+                ✨ Üret
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-white/10 bg-slate-900/60 flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">İptal</button>
+        <button onclick="saveSettings()" class="btn-game px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 🎯 KONU SEÇ (TOPIC PICKER + AI GENERATOR)          -->
+  <!-- ========================================================= -->
+  <div id="topicModal" class="hidden fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl w-full max-w-lg border border-purple-500/35 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+        <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+          <span>🎯</span> Konu Seç — AI 25 Kelime Üretici
+        </h3>
+        <button onclick="closeTopicModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">⚡ Hızlı Konular</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="pickQuickTopic('Futbol')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">⚽ Futbol</button>
+            <button type="button" onclick="pickQuickTopic('Sinema')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🎬 Sinema</button>
+            <button type="button" onclick="pickQuickTopic('Tarih')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🏛️ Tarih</button>
+            <button type="button" onclick="pickQuickTopic('Bilim')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🔬 Bilim</button>
+            <button type="button" onclick="pickQuickTopic('Yemekler')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🍔 Yemekler</button>
+            <button type="button" onclick="pickQuickTopic('Müzik')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🎵 Müzik</button>
+            <button type="button" onclick="pickQuickTopic('Teknoloji')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">💻 Teknoloji</button>
+            <button type="button" onclick="pickQuickTopic('Doğa')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🌿 Doğa</button>
+            <button type="button" onclick="pickQuickTopic('Oyunlar')" class="btn-game py-2 px-2.5 rounded-xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-xs sm:text-sm font-bold text-slate-100">🎮 Oyunlar</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">✏️ Veya Kendi Konunu Yaz</label>
+          <div class="flex gap-2">
+            <input id="topicModalInput" type="text" maxlength="40" placeholder="Örn: Ankara, Uzay, Mitoloji..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-purple-500" />
+            <button id="topicModalGenBtn" onclick="generateAiWordsFromInput('topicModalInput', 'topicModalGenBtn')" class="btn-game px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-extrabold text-sm whitespace-nowrap shadow-lg">
+              ✨ Üret
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">Konusuz devam etmek istersen:</span>
+          <button onclick="selectRandomDeck(currentView === 'game'); closeTopicModal();" class="btn-game px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">
+            🎲 Rastgele Desteye Dön
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMATION DIALOG (Replaces window.confirm)      -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-sm border border-white/15 p-5 shadow-2xl text-center">
+      <div class="text-3xl mb-2">🚪</div>
+      <h3 id="confirmTitle" class="font-display text-lg font-bold text-white mb-1">Ana Menüye Dön?</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-slate-400 mb-5">Mevcut odadan/oyundan ayrılmak istediğine emin misin?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirmModal()" class="btn-game flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">Vazgeç</button>
+        <button id="confirmOkBtn" class="btn-game flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">Evet, Çık</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SPECIAL OVERLAY: NEUTRAL / OPPONENT / BLACK CARD REACTION -->
+  <!-- ========================================================= -->
+  <div id="reactionOverlay" onclick="dismissReactionOverlay()" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 cursor-pointer">
+    <div id="reactionBackdrop" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md"></div>
+    <div id="reactionCard" class="relative z-10 text-center max-w-xl w-full p-8 sm:p-10 rounded-3xl border-2 shadow-2xl">
+      <div id="reactionEmoji" class="text-6xl sm:text-8xl mb-4"></div>
+      <div id="reactionTitle" class="font-display text-4xl sm:text-6xl font-black tracking-tight mb-3"></div>
+      <div id="reactionSubtitle" class="text-sm sm:text-base font-semibold opacity-90"></div>
+      <div class="mt-6 text-xs opacity-60">Devam etmek için ekrana dokun</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WINNER CELEBRATION OVERLAY                                -->
+  <!-- ========================================================= -->
+  <div id="winnerOverlay" class="hidden fixed inset-0 z-[72] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="winnerCard" class="relative z-10 glass rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center border-2 shadow-2xl">
+      <div class="text-6xl sm:text-7xl mb-3">🏆</div>
+      <div class="text-xs font-black uppercase tracking-[0.25em] text-amber-300 mb-2">OYUN BİTTİ — KAZANAN</div>
+      <h2 id="winnerTeamName" class="font-display text-4xl sm:text-5xl font-black tracking-tight mb-3">
+        🔴 GERİZEKALILAR
+      </h2>
+      <p id="winnerReasonText" class="text-sm sm:text-base text-slate-300 mb-6"></p>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button onclick="inspectBoardFromWinner()" class="btn-game px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
+          🔍 Tahtayı İncele
+        </button>
+        <button onclick="startNewGameFromWinner()" class="btn-game px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-lg">
+          🔄 Yeni Oyun Başlat
+        </button>
+        <button onclick="returnToLobbyFromWinner()" class="btn-game px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm">
+          🏠 Lobiye Dön
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (SOCKET.IO RENDER + LOCAL + GEMINI AI)  -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. RICH TURKISH WORD BANK (300+ WORDS) & BUILT-IN TOPIC DECKS
+      // =========================================================================
+      const TURKISH_WORDS = [
+        "ANKARA", "İSTANBUL", "İZMİR", "BOĞAZ", "KAPADOKYA", "GALATA", "KAHVE", "ÇAY", "SİMİT", "BAKLAVA",
+        "KEBAP", "DÖNER", "LAHMACUN", "AYRAN", "TAVLA", "OKEY", "FUTBOL", "KALECİ", "HAKEM", "STADYUM",
+        "GOL", "PENALTI", "BASKETBOL", "VOLEYBOL", "YÜZME", "SATRANÇ", "PİYON", "VEZİR", "ŞAH", "KALE",
+        "KÖPRÜ", "TÜNEL", "METRO", "TRAMVAY", "VAPUR", "UÇAK", "HELİKOPTER", "ROKET", "UYDU", "GEZEGEN",
+        "MARS", "GÜNEŞ", "AY", "YILDIZ", "GALAKSİ", "KARA DELİK", "ASTRONOT", "TELESKOP", "MİKROSKOP", "ATOM",
+        "ELEKTRON", "MIKNATIS", "PİL", "ELEKTRİK", "LAZER", "ROBOT", "YAPAY ZEKA", "ALGORİTMA", "KLAVYE", "EKRAN",
+        "FARE", "ŞİFRE", "VİRÜS", "BULUT", "İNTERNET", "RADYO", "TELEVİZYON", "SİNEMA", "TİYATRO", "SAHNE",
+        "PERDE", "KAMERA", "SENARYO", "YÖNETMEN", "OSKAR", "MÜZİK", "GİTAR", "PİYANO", "KEMAN", "DAVUL",
+        "BAĞLAMA", "NEY", "ORKESTRA", "KONSER", "NOTA", "RİTİM", "ŞARKI", "ROMAN", "ŞİİR", "MASAL",
+        "KÜTÜPHANE", "SÖZLÜK", "GAZETE", "DERGİ", "MEKTUP", "POSTA", "PUL", "ZARF", "KALEM", "DEFTER",
+        "SİLGİ", "CETVEL", "PERGEL", "HARİTA", "PUSULA", "DÜRBÜN", "ÇADIR", "KAMP", "ATEŞ", "KIVILCIM",
+        "DUMAN", "KÜL", "ORMAN", "AĞAÇ", "YAPRAK", "KÖK", "DAL", "ÇİÇEK", "GÜL", "LALE",
+        "PAPATYA", "KAKTÜS", "MANTAR", "TOHUM", "MEYVE", "ELMA", "ARMUT", "KİRAZ", "ÇİLEK", "KARPUZ",
+        "LİMON", "PORTAKAL", "MUZ", "ÜZÜM", "ZEYTİN", "CEVİZ", "FINDIK", "FISTIK", "BAL", "PEYNİR",
+        "EKMEK", "UN", "TUZ", "ŞEKER", "BİBER", "SARIMSAK", "SOĞAN", "DOMATES", "PATATES", "ÇORBA",
+        "ASLAN", "KAPLAN", "KURT", "AYI", "TİLKİ", "GEYİK", "FİL", "ZÜRAFA", "MAYMUN", "PENGUEN",
+        "KARTAL", "ŞAHİN", "BAYKUŞ", "PAPAĞAN", "MARTI", "KEDİ", "KÖPEK", "AT", "EŞEK", "DEVE",
+        "KÖPEKBALIĞI", "BALİNA", "YUNUS", "AHTAPOT", "YENGEÇ", "KAPLUMBAĞA", "YILAN", "TİMSAH", "KURBAĞA", "KELEBEK",
+        "ARI", "KARINCA", "ÖRÜMCEK", "AKREP", "DİNOZOR", "EJDERHA", "VAMPİR", "HAYALET", "CADI", "BÜYÜCÜ",
+        "ŞÖVALYE", "KORSAN", "NİNJA", "SAMURAY", "AJAN", "DEDEKTİF", "HIRSIZ", "POLİS", "ASKER", "PİLOT",
+        "KAPTAN", "DOKTOR", "HEMŞİRE", "AVUKAT", "HAKİM", "ÖĞRETMEN", "MÜHENDİS", "MİMAR", "RESSAM", "HEYKEL",
+        "AŞÇI", "TERZİ", "BERBER", "KASAP", "MANAV", "BAKKAL", "BANKA", "ALTIN", "GÜMÜŞ", "ELMAS",
+        "YAKUT", "ZÜMRÜT", "İNCİ", "TAÇ", "YÜZÜK", "KOLYE", "SAAT", "GÖZLÜK", "ŞAPKA", "ŞEMSİYE",
+        "ÇANTA", "BAVUL", "ANAHTAR", "KİLİT", "KASA", "AYNA", "LAMBA", "MUM", "FENER", "HALI",
+        "YASTIK", "YORGAN", "KOLTUK", "MASA", "SANDALYE", "DOLAP", "PENCERE", "KAPI", "BALKON", "ÇATI",
+        "BACA", "MERDİVEN", "ASANSÖR", "HAVUZ", "PLAJ", "DENİZ", "OKYANUS", "DALGA", "ADA", "LİMAN",
+        "DENİZ FENERİ", "NEHİR", "ŞELALE", "GÖL", "DAĞ", "VOLKAN", "MAĞARA", "ÇÖL", "BUZUL", "KUTUP",
+        "YAĞMUR", "KAR", "DOLU", "FIRTINA", "ŞİMŞEK", "GÖKKUŞAĞI", "SİS", "RÜZGAR", "DEPREM", "GÖLGE",
+        "KERVAN", "SARAY", "KUBBE", "MİNARE", "HAMAM", "PAZAR", "TEZGAH", "TERAZİ", "FİNCAN", "TEPSİ",
+        "ÇEKİÇ", "TESTERE", "TORNAVİDA", "ÇİVİ", "HALAT", "ZİNCİR", "KALKAN", "KILIÇ", "OK", "YAY"
+      ];
+
+      const TOPIC_DECKS = {
+        "futbol": [
+          "KALECİ", "PENALTI", "OFSAYT", "KORNER", "FAUL", "KIRMIZI KART", "SARI KART", "DERBİ", "STADYUM", "TRİBÜN",
+          "TARAFTAR", "GOL", "ASİST", "ÇALIM", "ŞUT", "DİREK", "AĞLAR", "KRAMPON", "FORMA", "KAPTAN",
+          "HAKEM", "VAR", "UZATMA", "ŞAMPİYON", "KUPA", "LİG", "TRANSFER", "TEKNİK DİREKTÖR", "YEDEK", "SANTRFOR"
+        ],
+        "sinema": [
+          "OSKAR", "YÖNETMEN", "SENARYO", "KAMERA", "KURGU", "FRAGMAN", "GALA", "KIRMIZI HALI", "BAŞROL", "FİGÜRAN",
+          "DUBLAJ", "ALTYAZI", "PATLAMIŞ MISIR", "PERDE", "PROJEKTÖR", "KORKU", "KOMEDİ", "AKSİYON", "BİLİM KURGU", "BELGESEL",
+          "ANİMASYON", "SEANS", "GİŞE", "STÜDYO", "KLAKET", "EFEKT", "MÜZİKAL", "FİNAL", "SERİ", "YEŞİL PERDE"
+        ],
+        "tarih": [
+          "OSMANLI", "CUMHURİYET", "ANADOLU", "İMPARATOR", "PADİŞAH", "SULTAN", "FETHİ", "ANTLAŞMA", "SAVAŞ", "BARIŞ",
+          "KALE", "SUR", "KERVANSARAY", "İPEK YOLU", "PİRAMİT", "FİRAVUN", "ROMA", "BİZANS", "TRUVA", "VİKİNG",
+          "RÖNESANS", "MATBAA", "KEŞİF", "PUSULA", "PARŞÖMEN", "MÜZE", "ARKEOLOJİ", "ANIT", "DESTAN", "TAHT"
+        ],
+        "bilim": [
+          "ATOM", "MOLEKÜL", "DNA", "HÜCRE", "EVRİM", "YERÇEKİMİ", "KUANTUM", "ENERJİ", "IŞIK HIZI", "TELESKOP",
+          "MİKROSKOP", "DENEY", "TEORİ", "FORMÜL", "LABORATUVAR", "KİMYA", "FİZİK", "BİYOLOJİ", "ASTRONOMİ", "MARS",
+          "KARA DELİK", "RADYASYON", "LAZER", "ELEKTRON", "PROTON", "NÖTRON", "MAGNETİK", "VAKUM", "FOSİL", "AŞI"
+        ],
+        "yemekler": [
+          "KEBAP", "LAHMACUN", "PİDE", "MANTI", "BAKLAVA", "KÜNEFE", "SİMİT", "BÖREK", "DOLMA", "SARMA",
+          "İSKENDER", "DÖNER", "KÖFTE", "ÇORBA", "PİLAV", "KURU FASULYE", "MENEMEN", "SUCUK", "PEYNİR", "ZEYTİN",
+          "HAMBURGER", "PİZZA", "MAKARNA", "SUŞİ", "TACO", "DONDURMA", "ÇİKOLATA", "KAHVE", "ÇAY", "AYRAN"
+        ],
+        "müzik": [
+          "GİTAR", "PİYANO", "KEMAN", "BATERİ", "BAĞLAMA", "NEY", "KLARNET", "SAKSOFON", "TROMPET", "ARP",
+          "NOTA", "SOLFEJ", "RİTİM", "MELODİ", "AKOR", "NAKARAT", "ORKESTRA", "KORO", "SOLİST", "KONSER",
+          "SAHNE", "MİKROFON", "HOPARLÖR", "PLAK", "KASET", "ALBÜM", "KLİP", "ROCK", "CAZ", "RAP"
+        ],
+        "teknoloji": [
+          "YAPAY ZEKA", "ROBOT", "ALGORİTMA", "YAZILIM", "DONANIM", "İŞLEMCİ", "EKRAN KARTI", "KLAVYE", "FARE", "MONİTÖR",
+          "BULUT", "SUNUCU", "İNTERNET", "WİFİ", "BLUETOOTH", "ŞİFRE", "SİBER", "VİRÜS", "UYGULAMA", "DRONE",
+          "SANAL GERÇEKLİK", "AKILLI SAAT", "PİL", "ŞARJ", "ÇİP", "KODLAMA", "VERİ", "UYDU", "SENSÖR", "HOLOGRAM"
+        ],
+        "doğa": [
+          "ORMAN", "DAĞ", "NEHİR", "ŞELALE", "GÖL", "OKYANUS", "MERCAN", "VOLKAN", "MAĞARA", "KANYON",
+          "ÇÖL", "VAHA", "BUZUL", "KUTUP", "YAĞMUR", "FIRTINA", "ŞİMŞEK", "GÖKKUŞAĞI", "SİS", "ÇİĞ",
+          "MEŞE", "ÇAM", "ORKİDE", "KAKTÜS", "MANTAR", "KARTAL", "KURT", "GEYİK", "KELEBEK", "BALİNA"
+        ],
+        "oyunlar": [
+          "SATRANÇ", "TAVLA", "OKEY", "DOMİNO", "POKER", "BRİÇ", "JENGA", "PUZZLE", "LABİRENT", "ZAR",
+          "PİYON", "VEZİR", "JOKER", "KOZ", "KONSOL", "JOYSTİCK", "SEVİYE", "BOSS", "SKOR", "HİLE",
+          "HARİTA", "ENVANTER", "KALKAN", "BÜYÜ", "GÖREV", "LONCA", "ARENA", "TURNUVA", "E-SPOR", "REKOR"
+        ]
+      };
+
+      // =========================================================================
+      // 2. UTILITY & SANITIZATION HELPERS
+      // =========================================================================
+      function sanitizeKey(str) {
+        if (typeof str !== 'string') return '';
+        return str.replace(/[.#$\/\[\]]/g, '').trim();
+      }
+
+      function escapeHtml(str) {
+        if (typeof str !== 'string') return '';
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function formatTime(totalSeconds) {
+        const sec = Math.max(0, Math.floor(totalSeconds));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function getPersistentPlayerId() {
+        try {
+          let pid = sessionStorage.getItem('kodadi_pid');
+          if (!pid) {
+            pid = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            sessionStorage.setItem('kodadi_pid', pid);
+          }
+          return pid;
+        } catch (e) {
+          return 'p_' + Math.random().toString(36).slice(2, 12);
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const colors = {
+          info: 'bg-slate-800/95 border-slate-600 text-slate-100',
+          success: 'bg-emerald-900/95 border-emerald-500 text-emerald-100',
+          warning: 'bg-amber-900/95 border-amber-500 text-amber-100',
+          error: 'bg-rose-900/95 border-rose-500 text-rose-100'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition-all duration-300 transform translate-x-6 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-x-6', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-x-6', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      // =========================================================================
+      // 3. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL AUDIO URLS)
+      // =========================================================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        try {
+          if (type === 'click') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (type === 'correct') {
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+              gain.gain.setValueAtTime(0.14, now + idx * 0.07);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.07);
+              osc.stop(now + idx * 0.07 + 0.24);
+            });
+          } else if (type === 'neutral') {
+            [320, 270, 220].forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+              osc.frequency.linearRampToValueAtTime(freq - 25, now + idx * 0.16 + 0.15);
+              gain.gain.setValueAtTime(0.08, now + idx * 0.16);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.18);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.16);
+              osc.stop(now + idx * 0.16 + 0.2);
+            });
+          } else if (type === 'opponent') {
+            [440, 580, 400, 620].forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+              gain.gain.setValueAtTime(0.07, now + idx * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.11);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.09);
+              osc.stop(now + idx * 0.09 + 0.12);
+            });
+          } else if (type === 'black') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(32, now + 0.75);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.82);
+          } else if (type === 'victory') {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const times = [0, 0.12, 0.24, 0.36, 0.52, 0.64];
+            notes.forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + times[i]);
+              gain.gain.setValueAtTime(0.16, now + times[i]);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.28);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + times[i]);
+              osc.stop(now + times[i] + 0.3);
+            });
+          } else if (type === 'timeout') {
+            [880, 660, 880].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(freq, now + i * 0.15);
+              gain.gain.setValueAtTime(0.08, now + i * 0.15);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.12);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + i * 0.15);
+              osc.stop(now + i * 0.15 + 0.13);
+            });
+          }
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      window.toggleSound = function () {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        showToast(soundEnabled ? 'Ses efektleri açıldı' : 'Ses efektleri kapatıldı', 'info');
+      };
+
+      // =========================================================================
+      // 4. APPLICATION STATE & SOCKET.IO (RENDER) CONNECTION
+      // =========================================================================
+      let currentView = 'landing'; // 'landing' | 'lobby' | 'game'
+      let mode = null;             // 'online' | 'local'
+      let myPlayerId = getPersistentPlayerId();
+
+      // Socket.io state
+      let socket = null;
+      let socketReady = false;
+      let serverAiEnabled = false;
+      let serverClockOffsetMs = 0;
+
+      // Active room/game state (shared schema between Online & Local)
+      let state = createDefaultLocalState();
+
+      // UI transient state
+      let localSpymasterMapOpen = false;
+      let lastProcessedEventId = null;
+      let winnerOverlayDismissedForGame = false;
+      let timerInterval = null;
+      let timeoutBeepPlayedForPhase = null;
+      let reactionTimeout = null;
+      let confettiAnimId = null;
+
+      function createDefaultLocalState() {
+        return {
+          code: null,
+          status: 'lobby', // 'lobby' | 'playing' | 'ended'
+          players: [
+            { id: 'loc_1', name: 'Başkan 1', team: 'red', isSpymaster: true, connected: true },
+            { id: 'loc_2', name: 'Oyuncu 2', team: 'red', isSpymaster: false, connected: true },
+            { id: 'loc_3', name: 'Başkan 2', team: 'blue', isSpymaster: true, connected: true },
+            { id: 'loc_4', name: 'Oyuncu 4', team: 'blue', isSpymaster: false, connected: true }
+          ],
+          settings: {
+            clueDuration: 60,
+            guessDuration: 60,
+            bonusGuess: false
+          },
+          deck: {
+            words: null,
+            hasCustomWords: false,
+            sourceLabel: '🎲 Rastgele Deste'
+          },
+          game: null
+        };
+      }
+
+      /**
+       * Render sunucusunda çalışıyorsa /socket.io/socket.io.js dosyasını otomatik yükler.
+       * Canvas önizlemesinde sunucu yoksa hata vermeden Tek Ekran modunu hazır tutar.
+       */
+      function initRenderSocket() {
+        const noteEl = document.getElementById('firebaseStatusNote');
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+        if (!isHttp) {
+          if (noteEl) noteEl.textContent = 'ℹ️ Canlı Online mod Render sunucusunda otomatik aktif olur (Tek Ekran modu şu an tam çalışır).';
+          return;
+        }
+
+        // Sağlık kontrolü: sunucunun Render'da aktif olup olmadığını ve AI durumunu öğren
+        fetch('/api/health')
+          .then(res => res.ok ? res.json() : Promise.reject())
+          .then(info => {
+            serverAiEnabled = Boolean(info.aiEnabled);
+            loadSocketScript();
+          })
+          .catch(() => {
+            if (noteEl) {
+              noteEl.textContent = 'ℹ️ Online odalar Render sunucusuna yüklendiğinde otomatik bağlanır (Şu an Tek Ekran modu hazır).';
+            }
+          });
+      }
+
+      function loadSocketScript() {
+        const noteEl = document.getElementById('firebaseStatusNote');
+        const script = document.createElement('script');
+        script.src = '/socket.io/socket.io.js';
+        script.onload = () => {
+          if (typeof window.io !== 'function') return;
+          socket = window.io({ reconnectionAttempts: 10 });
+
+          socket.on('connect', () => {
+            socketReady = true;
+            if (noteEl) {
+              noteEl.innerHTML = `<span class="text-emerald-400 font-semibold">🟢 Render Online Sunucu Bağlı</span>${serverAiEnabled ? ' • <span class="text-purple-300">🤖 AI Aktif</span>' : ''}`;
+            }
+            // Eğer oyuncu zaten online bir odadaysa kopma sonrası otomatik geri bağlan
+            if (mode === 'online' && state.code) {
+              const myPlayer = state.players.find(p => p.id === myPlayerId);
+              socket.emit('room:join', {
+                roomCode: state.code,
+                playerName: myPlayer ? myPlayer.name : 'Oyuncu',
+                playerId: myPlayerId
+              });
+            }
+          });
+
+          socket.on('disconnect', () => {
+            socketReady = false;
+            if (noteEl) {
+              noteEl.innerHTML = '<span class="text-amber-400 font-semibold">🟡 Sunucu bağlantısı yenileniyor...</span>';
+            }
+          });
+
+          socket.on('room:state', (serverState) => {
+            if (mode !== 'online') return;
+            if (serverState.serverNow) {
+              serverClockOffsetMs = serverState.serverNow - Date.now();
+            }
+            const prevStatus = state.status;
+            state = {
+              ...serverState,
+              deck: {
+                words: null,
+                hasCustomWords: Boolean(serverState.deck?.hasCustomWords),
+                sourceLabel: serverState.deck?.sourceLabel || '🎲 Rastgele Deste'
+              }
+            };
+
+            if (prevStatus !== 'playing' && state.status === 'playing') {
+              winnerOverlayDismissedForGame = false;
+              hideWinnerOverlay();
+            }
+            syncViewFromState();
+          });
+        };
+        script.onerror = () => {
+          if (noteEl) {
+            noteEl.textContent = 'ℹ️ Online mod Render sunucusunda aktif olur (Tek Ekran modu tam çalışır).';
+          }
+        };
+        document.head.appendChild(script);
+      }
+
+      // =========================================================================
+      // 5. NAVIGATION & VIEW MANAGEMENT
+      // =========================================================================
+      function switchView(viewName) {
+        currentView = viewName;
+        document.getElementById('viewLanding').classList.toggle('hidden', viewName !== 'landing');
+        document.getElementById('viewLobby').classList.toggle('hidden', viewName !== 'lobby');
+        document.getElementById('viewGame').classList.toggle('hidden', viewName !== 'game');
+
+        const leaveBtn = document.getElementById('leaveBtn');
+        const headerRoomBadge = document.getElementById('headerRoomBadge');
+
+        leaveBtn.classList.toggle('hidden', viewName === 'landing');
+        if (mode === 'online' && state.code && viewName !== 'landing') {
+          headerRoomBadge.classList.remove('hidden');
+          headerRoomBadge.classList.add('flex');
+          document.getElementById('headerRoomCode').textContent = state.code;
+        } else {
+          headerRoomBadge.classList.add('hidden');
+          headerRoomBadge.classList.remove('flex');
+        }
+      }
+
+      function syncViewFromState() {
+        if (state.status === 'lobby') {
+          hideWinnerOverlay();
+          stopTimerLoop();
+          switchView('lobby');
+          renderLobby();
+        } else {
+          switchView('game');
+          renderGame();
+          startTimerLoop();
+          checkEventsAndWinner();
+        }
+      }
+
+      window.handleLogoClick = function () {
+        if (currentView !== 'landing') {
+          window.confirmLeaveToHome();
+        }
+      };
+
+      window.confirmLeaveToHome = function () {
+        const modal = document.getElementById('confirmModal');
+        const okBtn = document.getElementById('confirmOkBtn');
+        modal.classList.remove('hidden');
+        okBtn.onclick = () => {
+          window.closeConfirmModal();
+          leaveCurrentSession();
+        };
+      };
+
+      window.closeConfirmModal = function () {
+        document.getElementById('confirmModal').classList.add('hidden');
+      };
+
+      function leaveCurrentSession() {
+        if (mode === 'online' && socket && socketReady) {
+          socket.emit('room:leave');
+        }
+        mode = null;
+        localSpymasterMapOpen = false;
+        lastProcessedEventId = null;
+        winnerOverlayDismissedForGame = false;
+        stopTimerLoop();
+        hideWinnerOverlay();
+        window.dismissReactionOverlay();
+        state = createDefaultLocalState();
+
+        // URL'deki ?room= parametresini temizle
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('room');
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+
+        switchView('landing');
+      }
+
+      // =========================================================================
+      // 6. ONLINE & LOCAL ENTRY POINTS
+      // =========================================================================
+      window.createOnlineRoom = function () {
+        playSound('click');
+        if (!socketReady || !socket) {
+          showToast('Online oda için uygulamayı Render sunucusunda açmalısın. Şu an Tek Ekran oynayabilirsin!', 'warning');
+          return;
+        }
+
+        const nameInput = document.getElementById('onlinePlayerNameInput');
+        const playerName = sanitizeKey(nameInput.value) || 'Kurucu';
+
+        socket.emit('room:create', { playerName, playerId: myPlayerId }, (res) => {
+          if (!res || !res.ok) {
+            showToast(res?.error || 'Oda kurulamadı!', 'error');
+            return;
+          }
+          mode = 'online';
+          myPlayerId = res.playerId;
+          showToast(`Oda ${res.roomCode} kuruldu! Linki arkadaşlarına gönder.`, 'success');
+        });
+      };
+
+      window.joinOnlineRoom = function () {
+        playSound('click');
+        if (!socketReady || !socket) {
+          showToast('Online oda için uygulamayı Render sunucusunda açmalısın. Şu an Tek Ekran oynayabilirsin!', 'warning');
+          return;
+        }
+
+        const nameInput = document.getElementById('onlinePlayerNameInput');
+        const codeInput = document.getElementById('joinRoomCodeInput');
+        const playerName = sanitizeKey(nameInput.value) || 'Oyuncu';
+        const roomCode = sanitizeKey(codeInput.value).toUpperCase();
+
+        if (roomCode.length !== 4) {
+          showToast('Lütfen 4 haneli geçerli bir oda kodu gir!', 'warning');
+          return;
+        }
+
+        socket.emit('room:join', { roomCode, playerName, playerId: myPlayerId }, (res) => {
+          if (!res || !res.ok) {
+            showToast(res?.error || 'Odaya girilemedi!', 'error');
+            return;
+          }
+          mode = 'online';
+          myPlayerId = res.playerId;
+          showToast(`${res.roomCode} odasına katıldın!`, 'success');
+        });
+      };
+
+      window.startLocalLobby = function () {
+        playSound('click');
+        mode = 'local';
+        state = createDefaultLocalState();
+        localSpymasterMapOpen = false;
+        lastProcessedEventId = null;
+        winnerOverlayDismissedForGame = false;
+        syncViewFromState();
+      };
+
+      window.copyInviteLink = function () {
+        if (!state.code) return;
+        const baseUrl = window.location.origin + window.location.pathname;
+        const inviteUrl = `${baseUrl}?room=${state.code}`;
+
+        // iFrame ve mobil uyumlu panoya kopyalama (document.execCommand)
+        const textarea = document.createElement('textarea');
+        textarea.value = inviteUrl;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Davet linki kopyalandı! (Oda: ${state.code})`, 'success');
+        } catch (e) {
+          showToast(`Oda Kodu: ${state.code}`, 'info');
+        }
+        document.body.removeChild(textarea);
+      };
+
+      // =========================================================================
+      // 7. LOBBY RENDERING & ACTIONS
+      // =========================================================================
+      function renderLobby() {
+        const isOnline = mode === 'online';
+        document.getElementById('lobbyModeBadge').textContent = isOnline ? '🌐 ONLINE LOBİ' : '📱 TEK EKRAN LOBİSİ';
+        document.getElementById('lobbyWordSourceBadge').textContent = state.deck?.sourceLabel || '🎲 Rastgele Deste';
+
+        const shareBox = document.getElementById('lobbyOnlineShareBox');
+        const selfControls = document.getElementById('onlineSelfControls');
+        const localAddBar = document.getElementById('localAddPlayerBar');
+
+        if (isOnline) {
+          shareBox.classList.remove('hidden');
+          shareBox.classList.add('flex');
+          document.getElementById('lobbyRoomCodeDisplay').textContent = state.code || '----';
+
+          selfControls.classList.remove('hidden');
+          selfControls.classList.add('flex');
+          const me = state.players.find(p => p.id === myPlayerId);
+          const selfNameInput = document.getElementById('lobbySelfNameInput');
+          if (me && document.activeElement !== selfNameInput) {
+            selfNameInput.value = me.name;
+          }
+          localAddBar.classList.add('hidden');
+        } else {
+          shareBox.classList.add('hidden');
+          shareBox.classList.remove('flex');
+          selfControls.classList.add('hidden');
+          selfControls.classList.remove('flex');
+          localAddBar.classList.remove('hidden');
+        }
+
+        const redPlayers = state.players.filter(p => p.team === 'red');
+        const bluePlayers = state.players.filter(p => p.team === 'blue');
+
+        document.getElementById('redCountBadge').textContent = `${redPlayers.length} Oyuncu`;
+        document.getElementById('blueCountBadge').textContent = `${bluePlayers.length} Oyuncu`;
+
+        renderLobbyTeamList('lobbyRedPlayers', redPlayers, 'red');
+        renderLobbyTeamList('lobbyBluePlayers', bluePlayers, 'blue');
+
+        const redSpy = redPlayers.find(p => p.isSpymaster);
+        const blueSpy = bluePlayers.find(p => p.isSpymaster);
+        const canStart = Boolean(redSpy && blueSpy);
+
+        const validMsg = document.getElementById('lobbyValidationMsg');
+        const startBtn = document.getElementById('startGameBtn');
+        startBtn.disabled = !canStart;
+
+        if (canStart) {
+          validMsg.className = 'text-xs sm:text-sm font-semibold text-emerald-400 flex items-center gap-2';
+          validMsg.innerHTML = '<span>✅</span> Her iki takımın Başkanı hazır! Oyunu başlatabilirsiniz.';
+        } else {
+          validMsg.className = 'text-xs sm:text-sm font-medium text-amber-300 flex items-center gap-2';
+          validMsg.innerHTML = '<span>⚠️</span> Başlamak için her iki takımdan 1\'er 👑 Başkan seçilmelidir.';
+        }
+      }
+
+      function renderLobbyTeamList(containerId, players, team) {
+        const container = document.getElementById(containerId);
+        if (!players.length) {
+          container.innerHTML = `<div class="text-xs text-slate-500 italic py-6 text-center">Bu takımda henüz oyuncu yok.</div>`;
+          return;
+        }
+
+        const isOnline = mode === 'online';
+        container.innerHTML = players.map(p => {
+          const isMe = isOnline && p.id === myPlayerId;
+          const offlineTag = p.connected === false ? '<span class="text-[10px] text-amber-400 ml-1">(bağlanıyor)</span>' : '';
+          const spyBtnClass = p.isSpymaster
+            ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
+            : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600';
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border ${p.isSpymaster ? 'border-amber-400/70' : 'border-slate-700/70'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">${p.isSpymaster ? '👑' : '🕵️'}</span>
+                <div class="truncate">
+                  <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
+                  ${isMe ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">SEN</span>' : ''}
+                  ${offlineTag}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleSpymaster('${escapeHtml(p.id)}')" class="btn-game px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${spyBtnClass}">
+                  ${p.isSpymaster ? '👑 Başkan' : 'Başkan Yap'}
+                </button>
+                ${!isOnline ? `
+                  <button onclick="switchLocalPlayerTeam('${escapeHtml(p.id)}')" title="Takım Değiştir" class="btn-game px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">⇄</button>
+                  <button onclick="removeLocalPlayer('${escapeHtml(p.id)}')" title="Oyuncuyu Sil" class="btn-game px-2 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs">✕</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.updateOnlineSelfName = function () {
+        if (mode !== 'online' || !socket) return;
+        const input = document.getElementById('lobbySelfNameInput');
+        const newName = sanitizeKey(input.value);
+        if (!newName) {
+          showToast('Geçerli bir isim yaz!', 'warning');
+          return;
+        }
+        socket.emit('lobby:updateName', { name: newName });
+        showToast('İsmin güncellendi!', 'success');
+      };
+
+      window.switchOnlineTeam = function (team) {
+        playSound('click');
+        if (mode !== 'online' || !socket) return;
+        socket.emit('lobby:switchTeam', { team });
+      };
+
+      window.toggleSpymaster = function (playerId) {
+        playSound('click');
+        if (mode === 'online') {
+          if (socket) socket.emit('lobby:toggleSpymaster', { targetPlayerId: playerId });
+          return;
+        }
+        const target = state.players.find(p => p.id === playerId);
+        if (!target) return;
+        const nextVal = !target.isSpymaster;
+        state.players.forEach(p => {
+          if (p.team === target.team) {
+            p.isSpymaster = (p.id === target.id) ? nextVal : false;
+          }
+        });
+        renderLobby();
+      };
+
+      window.addLocalPlayer = function (event) {
+        event.preventDefault();
+        playSound('click');
+        const nameInput = document.getElementById('localPlayerNameInput');
+        const teamSelect = document.getElementById('localPlayerTeamSelect');
+        const cleanName = sanitizeKey(nameInput.value);
+        if (!cleanName) {
+          showToast('Lütfen oyuncu adı yaz!', 'warning');
+          return;
+        }
+        const team = teamSelect.value === 'blue' ? 'blue' : 'red';
+        const hasTeamSpy = state.players.some(p => p.team === team && p.isSpymaster);
+
+        state.players.push({
+          id: 'loc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: cleanName,
+          team,
+          isSpymaster: !hasTeamSpy,
+          connected: true
+        });
+        nameInput.value = '';
+        renderLobby();
+      };
+
+      window.switchLocalPlayerTeam = function (playerId) {
+        playSound('click');
+        const p = state.players.find(x => x.id === playerId);
+        if (!p) return;
+        p.team = p.team === 'red' ? 'blue' : 'red';
+        p.isSpymaster = false;
+        renderLobby();
+      };
+
+      window.removeLocalPlayer = function (playerId) {
+        playSound('click');
+        state.players = state.players.filter(x => x.id !== playerId);
+        renderLobby();
+      };
+
+      // =========================================================================
+      // 8. DECK SELECTION, TOPIC PICKER & AI 25 WORD GENERATOR
+      // =========================================================================
+      window.openTopicModal = function () {
+        playSound('click');
+        document.getElementById('topicModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('topicModalInput')?.focus(), 60);
+      };
+
+      window.closeTopicModal = function () {
+        document.getElementById('topicModal').classList.add('hidden');
+      };
+
+      window.selectRandomDeck = function (applyToActiveGame) {
+        playSound('click');
+        if (mode === 'online' && socket) {
+          socket.emit('room:setDeck', {
+            words: null,
+            sourceLabel: '🎲 Rastgele Deste',
+            applyToActiveGame: Boolean(applyToActiveGame)
+          });
+          showToast(applyToActiveGame ? 'Yeni rastgele 25 kart dağıtıldı!' : 'Rastgele deste seçildi!', 'success');
+          return;
+        }
+        state.deck.words = null;
+        state.deck.hasCustomWords = false;
+        state.deck.sourceLabel = '🎲 Rastgele Deste';
+        if (applyToActiveGame && (state.status === 'playing' || state.status === 'ended')) {
+          startLocalRound();
+        } else {
+          renderLobby();
+        }
+        showToast(applyToActiveGame ? 'Yeni rastgele 25 kart dağıtıldı!' : 'Rastgele deste seçildi!', 'success');
+      };
+
+      window.pickQuickTopic = function (topicName) {
+        playSound('click');
+        const key = topicName.toLocaleLowerCase('tr-TR');
+        const builtIn = TOPIC_DECKS[key];
+        if (builtIn && builtIn.length >= 25) {
+          const picked = shuffleArray(builtIn).slice(0, 25);
+          applyDeckWords(picked, `🎯 Konu: ${topicName}`, currentView === 'game');
+          window.closeTopicModal();
+          showToast(`"${topicName}" konusundan 25 kart hazırlandı!`, 'success');
+        } else {
+          document.getElementById('topicModalInput').value = topicName;
+          window.generateAiWordsFromInput('topicModalInput', 'topicModalGenBtn');
+        }
+      };
+
+      function applyDeckWords(words25, label, applyToActiveGame) {
+        if (mode === 'online' && socket) {
+          socket.emit('room:setDeck', {
+            words: words25,
+            sourceLabel: label,
+            applyToActiveGame: Boolean(applyToActiveGame)
+          });
+          return;
+        }
+        state.deck.words = words25;
+        state.deck.hasCustomWords = true;
+        state.deck.sourceLabel = label;
+        if (applyToActiveGame && (state.status === 'playing' || state.status === 'ended')) {
+          startLocalRound();
+        } else {
+          renderLobby();
+        }
+      }
+
+      /**
+       * Render sunucusundaki /api/ai-words ucunu çağırır; sunucu yoksa Canvas runtime Gemini API'yi dener.
+       */
+      window.generateAiWordsFromInput = async function (inputId, btnId) {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        const theme = (input?.value || '').trim();
+        if (!theme) {
+          showToast('Lütfen bir tema/konu yaz (Örn: Uzay, Futbol, Tarih)', 'warning');
+          return;
+        }
+
+        // Eğer hazır konu destelerinden biriyle birebir eşleşiyorsa ve AI yoksa hızlıca kullanabiliriz,
+        // ama kullanıcı özellikle AI "Üret"e bastığı için önce AI'ı deniyoruz!
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Üretiliyor...';
+
+        try {
+          let words = null;
+
+          // 1) Render sunucusu aktifse güvenli backend /api/ai-words ucunu kullan
+          if (socketReady || serverAiEnabled || window.location.protocol.startsWith('http')) {
+            try {
+              const resp = await fetch('/api/ai-words', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme })
+              });
+              if (resp.ok) {
+                const data = await resp.json();
+                if (Array.isArray(data.words) && data.words.length >= 25) {
+                  words = data.words.slice(0, 25);
+                } else if (data.error === 'NO_API_KEY') {
+                  showToast('Render\'da GEMINI_API_KEY tanımlı değil — yerleşik konu destesi deneniyor.', 'warning');
+                }
+              }
+            } catch (e) {
+              // Backend yoksa Canvas doğrudan Gemini çağrısına düşer
+            }
+          }
+
+          // 2) Canvas Önizleme ortamı için doğrudan Gemini API çağrısı (exponential backoff)
+          if (!words) {
+            words = await generateWordsViaDirectGemini(theme);
+          }
+
+          // 3) Son çare: yerleşik konu destesi eşleşmesi
+          if (!words) {
+            const lower = theme.toLocaleLowerCase('tr-TR');
+            const matchedKey = Object.keys(TOPIC_DECKS).find(k => lower.includes(k) || k.includes(lower));
+            if (matchedKey) {
+              words = shuffleArray(TOPIC_DECKS[matchedKey]).slice(0, 25);
+              showToast(`AI bağlantısı yok; "${matchedKey}" yerleşik destesi yüklendi.`, 'info');
+            }
+          }
+
+          if (!words) {
+            showToast('AI kelime üretemedi! Render ortam değişkenlerine GEMINI_API_KEY eklediğinden emin ol.', 'error');
+            return;
+          }
+
+          applyDeckWords(words, `🤖 AI: ${theme}`, currentView === 'game');
+          window.closeTopicModal();
+          window.closeSettingsModal();
+          showToast(`"${theme}" temalı 25 kelime üretildi!`, 'success');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      };
+
+      async function generateWordsViaDirectGemini(theme) {
+        const apiKey = ""; // Canvas runtime otomatik sağlar
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Codenames (Kod Adı) oyunu için "${theme}" temasına uygun tam 25 adet benzersiz, tek kelimelik (en fazla 2 kelimelik) Türkçe kelime üret. Hepsi BÜYÜK HARF olsun.`
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                words: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                }
+              },
+              required: ["words"]
+            }
+          }
+        };
+
+        const delays = [1000, 2000, 4000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              return null;
+            }
+            const json = await res.json();
+            const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) return null;
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed?.words) ? parsed.words : [];
+
+            const unique = [];
+            const seen = new Set();
+            for (const w of list) {
+              const clean = String(w || '')
+                .replace(/[^a-zA-ZçÇğĞıİöÖşŞüÜ0-9\s-]/g, '')
+                .trim()
+                .toLocaleUpperCase('tr-TR')
+                .slice(0, 22);
+              if (clean && !seen.has(clean)) {
+                seen.add(clean);
+                unique.push(clean);
+              }
+              if (unique.length === 25) break;
+            }
+            if (unique.length < 25) {
+              for (const fw of shuffleArray(TURKISH_WORDS)) {
+                if (!seen.has(fw)) {
+                  seen.add(fw);
+                  unique.push(fw);
+                }
+                if (unique.length === 25) break;
+              }
+            }
+            return unique;
+          } catch (e) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 9. SETTINGS MODAL
+      // =========================================================================
+      window.openSettingsModal = function () {
+        playSound('click');
+        document.getElementById('settingClueDuration').value = state.settings.clueDuration;
+        document.getElementById('settingGuessDuration').value = state.settings.guessDuration;
+        document.getElementById('settingBonusGuess').checked = Boolean(state.settings.bonusGuess);
+        document.getElementById('settingsModal').classList.remove('hidden');
+      };
+
+      window.closeSettingsModal = function () {
+        document.getElementById('settingsModal').classList.add('hidden');
+      };
+
+      window.saveSettings = function () {
+        playSound('click');
+        const clueDuration = Math.min(600, Math.max(10, parseInt(document.getElementById('settingClueDuration').value, 10) || 60));
+        const guessDuration = Math.min(600, Math.max(10, parseInt(document.getElementById('settingGuessDuration').value, 10) || 60));
+        const bonusGuess = document.getElementById('settingBonusGuess').checked;
+
+        if (mode === 'online' && socket) {
+          socket.emit('room:updateSettings', { clueDuration, guessDuration, bonusGuess });
+        } else {
+          state.settings = { clueDuration, guessDuration, bonusGuess };
+        }
+        window.closeSettingsModal();
+        showToast('Oyun ayarları kaydedildi!', 'success');
+      };
+
+      // =========================================================================
+      // 10. CORE GAME ENGINE (START, CLUE, REVEAL, PASS)
+      // =========================================================================
+      function buildLocalBoardCards() {
+        const startingTeam = Math.random() < 0.5 ? 'red' : 'blue';
+        const secondTeam = startingTeam === 'red' ? 'blue' : 'red';
+        const wordsPool = (Array.isArray(state.deck.words) && state.deck.words.length >= 25)
+          ? shuffleArray(state.deck.words).slice(0, 25)
+          : shuffleArray(TURKISH_WORDS).slice(0, 25);
+
+        const colors = shuffleArray([
+          ...Array(9).fill(startingTeam),
+          ...Array(8).fill(secondTeam),
+          ...Array(7).fill('neutral'),
+          'black'
+        ]);
+
+        const cards = wordsPool.map((word, idx) => ({
+          index: idx,
+          word: String(word).toLocaleUpperCase('tr-TR').slice(0, 22),
+          color: colors[idx],
+          revealed: false,
+          revealedBy: null
+        }));
+
+        return { cards, startingTeam };
+      }
+
+      function startLocalRound() {
+        const { cards, startingTeam } = buildLocalBoardCards();
+        localSpymasterMapOpen = false;
+        winnerOverlayDismissedForGame = false;
+        lastProcessedEventId = null;
+        hideWinnerOverlay();
+
+        state.status = 'playing';
+        state.game = {
+          cards,
+          startingTeam,
+          currentTurn: startingTeam,
+          phase: 'clue',
+          phaseStartedAt: Date.now(),
+          currentClue: null,
+          guessesRemaining: 0,
+          clueHistory: [],
+          winner: null,
+          winReason: '',
+          lastEvent: null
+        };
+        syncViewFromState();
+      }
+
+      window.startGame = function () {
+        playSound('click');
+        const redSpy = state.players.find(p => p.team === 'red' && p.isSpymaster);
+        const blueSpy = state.players.find(p => p.team === 'blue' && p.isSpymaster);
+        if (!redSpy || !blueSpy) {
+          showToast('Her iki takımda da 1\'er 👑 Başkan seçilmelidir!', 'warning');
+          return;
+        }
+
+        if (mode === 'online' && socket) {
+          socket.emit('game:start', {}, (res) => {
+            if (res && !res.ok) showToast(res.error || 'Oyun başlatılamadı!', 'error');
+          });
+          return;
+        }
+        startLocalRound();
+      };
+
+      function getCurrentPlayer() {
+        if (mode !== 'online') return null;
+        return state.players.find(p => p.id === myPlayerId) || null;
+      }
+
+      window.toggleLocalSpymasterMap = function (forceVal) {
+        playSound('click');
+        localSpymasterMapOpen = typeof forceVal === 'boolean' ? forceVal : !localSpymasterMapOpen;
+        renderGame();
+      };
+
+      window.submitClueForm = function (event) {
+        event.preventDefault();
+        playSound('click');
+        const wordInput = document.getElementById('clueWordInput');
+        const countInput = document.getElementById('clueCountInput');
+        const cleanWord = sanitizeKey((wordInput?.value || '').replace(/\s+/g, '')).toLocaleUpperCase('tr-TR');
+        const num = Math.min(9, Math.max(1, parseInt(countInput?.value, 10) || 1));
+
+        if (!cleanWord) {
+          showToast('Tek kelimelik geçerli bir ipucu yaz!', 'warning');
+          return;
+        }
+
+        if (mode === 'online' && socket) {
+          socket.emit('game:submitClue', { word: cleanWord, count: num }, (res) => {
+            if (res && !res.ok) showToast(res.error || 'İpucu gönderilemedi!', 'error');
+          });
+          return;
+        }
+
+        // Local mode
+        const activeTeam = state.game.currentTurn;
+        const spy = state.players.find(p => p.team === activeTeam && p.isSpymaster);
+        const clueObj = {
+          team: activeTeam,
+          word: cleanWord,
+          count: num,
+          by: spy ? spy.name : 'Başkan',
+          timestamp: Date.now()
+        };
+        state.game.currentClue = clueObj;
+        state.game.clueHistory.push(clueObj);
+        state.game.phase = 'guess';
+        state.game.phaseStartedAt = Date.now();
+        state.game.guessesRemaining = num + (state.settings.bonusGuess ? 1 : 0);
+
+        // Tek Ekran kuralı: İpucu onaylanınca gizli harita OTOMATİK kapanır!
+        localSpymasterMapOpen = false;
+        renderGame();
+      };
+
+      window.handleCardClick = function (index) {
+        if (!state.game || state.status !== 'playing') return;
+        const card = state.game.cards[index];
+        if (!card || card.revealed) return;
+
+        if (state.game.phase !== 'guess') {
+          showToast('Önce sıradaki Başkan ipucu vermeli!', 'warning');
+          return;
+        }
+
+        if (mode === 'online') {
+          const me = getCurrentPlayer();
+          if (!me) return;
+          if (me.isSpymaster) {
+            showToast('Başkanlar kartlara basıp tahmin yapamaz!', 'warning');
+            return;
+          }
+          if (me.team !== state.game.currentTurn) {
+            showToast('Şu an diğer takımın sırası!', 'warning');
+            return;
+          }
+          if (socket) {
+            socket.emit('game:revealCard', { index }, (res) => {
+              if (res && !res.ok) showToast(res.error || 'Kart açılamadı!', 'error');
+            });
+          }
+          return;
+        }
+
+        // Local mode
+        if (localSpymasterMapOpen) {
+          showToast('Önce gizli haritayı kapat!', 'warning');
+          return;
+        }
+
+        const activeTeam = state.game.currentTurn;
+        const opponentTeam = activeTeam === 'red' ? 'blue' : 'red';
+        card.revealed = true;
+        card.revealedBy = activeTeam;
+
+        const redLeft = state.game.cards.filter(c => !c.revealed && c.color === 'red').length;
+        const blueLeft = state.game.cards.filter(c => !c.revealed && c.color === 'blue').length;
+
+        if (card.color === 'black') {
+          state.status = 'ended';
+          state.game.winner = opponentTeam;
+          state.game.winReason = `${activeTeam === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR'} siyah kartı (${card.word}) açtığı için anında kaybetti!`;
+          state.game.lastEvent = { id: Date.now(), type: 'black', cardWord: card.word, actorTeam: activeTeam };
+        } else if (card.color === 'neutral') {
+          state.game.lastEvent = { id: Date.now(), type: 'neutral', cardWord: card.word, actorTeam: activeTeam };
+          switchLocalTurn();
+        } else if (card.color === opponentTeam) {
+          state.game.lastEvent = { id: Date.now(), type: 'opponent', cardWord: card.word, actorTeam: activeTeam };
+          if ((opponentTeam === 'red' && redLeft === 0) || (opponentTeam === 'blue' && blueLeft === 0)) {
+            state.status = 'ended';
+            state.game.winner = opponentTeam;
+            state.game.winReason = `${opponentTeam === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR'} tüm kartları tamamlandığı için kazandı!`;
+          } else {
+            switchLocalTurn();
+          }
+        } else {
+          playSound('correct');
+          state.game.guessesRemaining = Math.max(0, state.game.guessesRemaining - 1);
+          if ((activeTeam === 'red' && redLeft === 0) || (activeTeam === 'blue' && blueLeft === 0)) {
+            state.status = 'ended';
+            state.game.winner = activeTeam;
+            state.game.winReason = `${activeTeam === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR'} kendi tüm kartlarını başarıyla buldu!`;
+          } else if (state.game.guessesRemaining <= 0) {
+            switchLocalTurn();
+          }
+        }
+
+        renderGame();
+        checkEventsAndWinner();
+      };
+
+      function switchLocalTurn() {
+        state.game.currentTurn = state.game.currentTurn === 'red' ? 'blue' : 'red';
+        state.game.phase = 'clue';
+        state.game.phaseStartedAt = Date.now();
+        state.game.currentClue = null;
+        state.game.guessesRemaining = 0;
+        localSpymasterMapOpen = false;
+      }
+
+      window.passTurn = function () {
+        playSound('click');
+        if (!state.game || state.status !== 'playing') return;
+
+        if (mode === 'online') {
+          const me = getCurrentPlayer();
+          if (!me || me.team !== state.game.currentTurn) {
+            showToast('Sadece sıradaki takım turu geçebilir!', 'warning');
+            return;
+          }
+          if (socket) socket.emit('game:passTurn');
+          return;
+        }
+
+        switchLocalTurn();
+        renderGame();
+        showToast('Sıra diğer takıma geçti!', 'info');
+      };
+
+      // =========================================================================
+      // 11. GAME BOARD RENDERING
+      // =========================================================================
+      function renderGame() {
+        if (!state.game) return;
+        const g = state.game;
+        const isRedTurn = g.currentTurn === 'red';
+        const isOnline = mode === 'online';
+        const me = getCurrentPlayer();
+        const isEnded = state.status === 'ended';
+
+        // Remaining cards count (on online guessers, count from startingTeam - revealed)
+        let redLeft = 0;
+        let blueLeft = 0;
+        if (isOnline && !isEnded && !(me && me.isSpymaster)) {
+          const redTotal = g.startingTeam === 'red' ? 9 : 8;
+          const blueTotal = g.startingTeam === 'blue' ? 9 : 8;
+          const redRev = g.cards.filter(c => c.revealed && c.color === 'red').length;
+          const blueRev = g.cards.filter(c => c.revealed && c.color === 'blue').length;
+          redLeft = Math.max(0, redTotal - redRev);
+          blueLeft = Math.max(0, blueTotal - blueRev);
+        } else {
+          redLeft = g.cards.filter(c => !c.revealed && c.color === 'red').length;
+          blueLeft = g.cards.filter(c => !c.revealed && c.color === 'blue').length;
+        }
+
+        document.getElementById('redRemainingCount').textContent = redLeft;
+        document.getElementById('blueRemainingCount').textContent = blueLeft;
+
+        const redSpy = state.players.find(p => p.team === 'red' && p.isSpymaster);
+        const blueSpy = state.players.find(p => p.team === 'blue' && p.isSpymaster);
+        document.getElementById('redSpymasterLabel').textContent = `👑 Başkan: ${redSpy ? redSpy.name : '-'}`;
+        document.getElementById('blueSpymasterLabel').textContent = `👑 Başkan: ${blueSpy ? blueSpy.name : '-'}`;
+
+        // Active team glow
+        document.getElementById('scoreCardRed').classList.toggle('glow-red', isRedTurn && !isEnded);
+        document.getElementById('scoreCardBlue').classList.toggle('glow-blue', !isRedTurn && !isEnded);
+
+        // Turn badge & phase text
+        const turnBadge = document.getElementById('turnTeamBadge');
+        const phaseText = document.getElementById('turnPhaseText');
+        if (isEnded) {
+          turnBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/50';
+          turnBadge.textContent = '🏁 OYUN BİTTİ';
+          phaseText.textContent = `🏆 Kazanan: ${g.winner === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR'}`;
+        } else if (isRedTurn) {
+          turnBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          turnBadge.textContent = '🔴 GERİZEKALILAR SIRASI';
+          phaseText.textContent = g.phase === 'clue' ? '👑 Kırmızı Başkan ipucu veriyor...' : '🕵️ Kırmızı Takım tahmin yapıyor!';
+        } else {
+          turnBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide bg-blue-500/20 text-blue-300 border border-blue-500/40';
+          turnBadge.textContent = '🔵 ZEKALILAR SIRASI';
+          phaseText.textContent = g.phase === 'clue' ? '👑 Mavi Başkan ipucu veriyor...' : '🕵️ Mavi Takım tahmin yapıyor!';
+        }
+
+        // Deck badge
+        document.getElementById('gameWordSourceBadge').textContent = state.deck?.sourceLabel || '🎲 Rastgele Deste';
+
+        // Role badge
+        const roleBadge = document.getElementById('yourRoleBadge');
+        if (isOnline && me) {
+          const teamText = me.team === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR';
+          roleBadge.textContent = `${teamText} • ${me.isSpymaster ? '👑 Başkan' : '🕵️ Tahminci'}`;
+        } else {
+          roleBadge.textContent = '📱 Tek Ekran Modu';
+        }
+
+        document.getElementById('gameEndNewRoundBtn').classList.toggle('hidden', !isEnded);
+
+        // Local map warning banner
+        const mapWarning = document.getElementById('localMapWarningBanner');
+        mapWarning.classList.toggle('hidden', !(!isOnline && localSpymasterMapOpen && !isEnded));
+
+        // Render Action Bar
+        renderActionBar(isOnline, me, isEnded);
+
+        // Render 5x5 Board
+        const showSpymasterColors = isEnded || (isOnline ? Boolean(me && me.isSpymaster) : localSpymasterMapOpen);
+        const canClickCards = !isEnded && g.phase === 'guess' && (
+          isOnline
+            ? Boolean(me && !me.isSpymaster && me.team === g.currentTurn)
+            : !localSpymasterMapOpen
+        );
+
+        renderBoardGrid(showSpymasterColors, canClickCards);
+
+        // Render Clue History Strip
+        renderClueHistory();
+        updateTimerUI();
+      }
+
+      function renderActionBar(isOnline, me, isEnded) {
+        const bar = document.getElementById('actionBar');
+        const g = state.game;
+
+        if (isEnded) {
+          bar.innerHTML = `
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-sm font-bold text-amber-300">
+                🏆 Oyun tamamlandı! Tüm kart renkleri açık olarak görüntüleniyor.
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="startNewGameFromWinner()" class="btn-game px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm">🔄 Yeni El Başlat</button>
+                <button onclick="returnToLobbyFromWinner()" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm">🏠 Lobiye Dön</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const activeTeamColor = g.currentTurn === 'red' ? 'rose' : 'blue';
+        const activeTeamName = g.currentTurn === 'red' ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR';
+
+        if (g.phase === 'clue') {
+          const canGiveClue = isOnline ? Boolean(me && me.isSpymaster && me.team === g.currentTurn) : true;
+
+          if (canGiveClue) {
+            bar.innerHTML = `
+              <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                ${!isOnline ? `
+                  <button onclick="toggleLocalSpymasterMap()" class="btn-game px-4 py-2.5 rounded-xl ${localSpymasterMapOpen ? 'bg-amber-500 text-slate-950' : 'bg-amber-500/20 border border-amber-400/50 text-amber-200'} font-extrabold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-1.5">
+                    <span>${localSpymasterMapOpen ? '🙈' : '👁️'}</span>
+                    <span>${localSpymasterMapOpen ? 'Gizli Haritayı Kapat' : 'Başkan Haritasını Göster'}</span>
+                  </button>
+                ` : `
+                  <div class="text-xs sm:text-sm font-bold text-${activeTeamColor}-300 flex items-center gap-1.5">
+                    <span>👑</span> Sıra sende Başkan! Tek kelime ipucu ve sayı ver:
+                  </div>
+                `}
+
+                <form onsubmit="submitClueForm(event)" class="flex flex-1 items-center gap-2">
+                  <input id="clueWordInput" type="text" maxlength="22" placeholder="Tek kelime ipucu..." required class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 font-bold text-sm uppercase focus:outline-none focus:border-${activeTeamColor}-500" />
+                  <select id="clueCountInput" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono font-black text-sm focus:outline-none">
+                    ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}">${n}</option>`).join('')}
+                  </select>
+                  <button type="submit" class="btn-game px-5 py-2.5 rounded-xl bg-gradient-to-r from-${activeTeamColor}-600 to-${activeTeamColor}-500 text-white font-extrabold text-xs sm:text-sm whitespace-nowrap shadow-lg">
+                    ✅ İpucu Ver
+                  </button>
+                </form>
+              </div>
+            `;
+          } else {
+            bar.innerHTML = `
+              <div class="flex items-center justify-between gap-3">
+                <div class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                  <span class="animate-pulse text-lg">⏳</span>
+                  <span>${activeTeamName} takımının 👑 Başkanı ipucunu yazıyor...</span>
+                </div>
+                ${isOnline && me && me.isSpymaster ? '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40">👁️ Başkan Haritası Açık</span>' : ''}
+              </div>
+            `;
+          }
+        } else {
+          // Guess phase
+          const clue = g.currentClue;
+          const canPass = isOnline ? Boolean(me && me.team === g.currentTurn) : true;
+          bar.innerHTML = `
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Aktif İpucu:</div>
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-${activeTeamColor}-500/20 border-2 border-${activeTeamColor}-400/60">
+                  <span class="font-display text-lg sm:text-xl font-black text-white tracking-wide">${escapeHtml(clue ? clue.word : '-')}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-${activeTeamColor}-500 text-white font-mono font-black text-sm">${clue ? clue.count : 0}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-300">
+                  Kalan Tahmin Hakkı: <span class="text-amber-300 font-mono text-base">${g.guessesRemaining}</span>
+                </div>
+              </div>
+
+              ${canPass ? `
+                <button onclick="passTurn()" class="btn-game w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-1.5">
+                  <span>⏭️</span> Turu Geç
+                </button>
+              ` : `
+                <span class="text-xs font-semibold text-slate-400">${activeTeamName} tahmin yapıyor...</span>
+              `}
+            </div>
+          `;
+        }
+      }
+
+      function renderBoardGrid(showSpymasterColors, canClickCards) {
+        const board = document.getElementById('gameBoard');
+        const cards = state.game.cards;
+
+        board.innerHTML = cards.map(card => {
+          let styleClass = 'card-hidden';
+          let badgeHtml = '';
+
+          if (card.revealed) {
+            if (card.color === 'red') {
+              styleClass = 'card-revealed-red';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-black/30">🔴 KIRMIZI</span>';
+            } else if (card.color === 'blue') {
+              styleClass = 'card-revealed-blue';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-black/30">🔵 MAVİ</span>';
+            } else if (card.color === 'neutral') {
+              styleClass = 'card-revealed-neutral';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-[#3f2e18]/15 text-[#3f2e18]">⬜ BOŞ</span>';
+            } else if (card.color === 'black') {
+              styleClass = 'card-revealed-black';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-red-600 text-white">☠️ ELER</span>';
+            }
+            if (showSpymasterColors && state.status !== 'ended') {
+              styleClass += ' card-revealed-spymaster';
+            }
+          } else if (showSpymasterColors) {
+            if (card.color === 'red') {
+              styleClass = 'card-key-red';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-black/30">🔴</span>';
+            } else if (card.color === 'blue') {
+              styleClass = 'card-key-blue';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-black/30">🔵</span>';
+            } else if (card.color === 'neutral') {
+              styleClass = 'card-key-neutral';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-[#3f2e18]/15 text-[#3f2e18]">⬜ BOŞ</span>';
+            } else if (card.color === 'black') {
+              styleClass = 'card-key-black';
+              badgeHtml = '<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-red-600 text-white">☠️ ELER</span>';
+            }
+          }
+
+          const clickableClass = (!card.revealed && canClickCards) ? 'clickable cursor-pointer' : 'cursor-default';
+          const openedTag = (card.revealed && showSpymasterColors)
+            ? '<span class="text-[9px] font-extrabold opacity-90">✓ AÇILDI</span>'
+            : '';
+
+          return `
+            <button
+              type="button"
+              onclick="handleCardClick(${card.index})"
+              class="codename-card ${styleClass} ${clickableClass} rounded-xl sm:rounded-2xl p-1.5 sm:p-3 min-h-[68px] sm:min-h-[92px] md:min-h-[104px] flex flex-col justify-between text-center w-full focus:outline-none"
+            >
+              <div class="w-full flex items-center justify-between min-h-[16px]">
+                ${badgeHtml}
+                ${openedTag}
+              </div>
+              <div class="my-auto py-0.5 font-display font-extrabold text-[11px] sm:text-sm md:text-base leading-tight tracking-tight break-words w-full">
+                ${escapeHtml(card.word)}
+              </div>
+              <div class="min-h-[8px]"></div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderClueHistory() {
+        const strip = document.getElementById('clueHistoryStrip');
+        const history = state.game?.clueHistory || [];
+        if (!history.length) {
+          strip.innerHTML = '<span class="text-xs text-slate-500 italic">Henüz ipucu verilmedi...</span>';
+          return;
+        }
+
+        strip.innerHTML = history.map((item, idx) => {
+          const isRed = item.team === 'red';
+          const colorCls = isRed
+            ? 'bg-rose-500/20 border-rose-500/45 text-rose-200'
+            : 'bg-blue-500/20 border-blue-500/45 text-blue-200';
+          return `
+            <div class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold ${colorCls}">
+              <span class="opacity-60">#${idx + 1}</span>
+              <span>${isRed ? '🔴' : '🔵'}</span>
+              <span class="text-white font-extrabold">${escapeHtml(item.word)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/30 font-mono text-white">${item.count}</span>
+            </div>
+          `;
+        }).join('');
+        strip.scrollLeft = strip.scrollWidth;
+      }
+
+      // =========================================================================
+      // 12. TIMER SYSTEM (NEVER AUTO-PASSES TURN — SHOWS FLASHING ALERT ONLY)
+      // =========================================================================
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimerUI, 250);
+        updateTimerUI();
+      }
+
+      function stopTimerLoop() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerPhaseLabel = document.getElementById('timerPhaseLabel');
+        const timeoutBanner = document.getElementById('timeoutBanner');
+
+        if (!state.game || state.status !== 'playing') {
+          timerDisplay.textContent = '--:--';
+          timerPhaseLabel.textContent = 'Oyun Bitti';
+          timeoutBanner.classList.add('hidden');
+          return;
+        }
+
+        const g = state.game;
+        const duration = g.phase === 'clue' ? state.settings.clueDuration : state.settings.guessDuration;
+        timerPhaseLabel.textContent = g.phase === 'clue' ? 'İpucu Süresi' : 'Tahmin Süresi';
+
+        const nowMs = mode === 'online' ? (Date.now() + serverClockOffsetMs) : Date.now();
+        const elapsedSec = Math.max(0, (nowMs - g.phaseStartedAt) / 1000);
+        const remainingSec = Math.max(0, Math.ceil(duration - elapsedSec));
+
+        timerDisplay.textContent = formatTime(remainingSec);
+
+        if (remainingSec <= 0) {
+          timerDisplay.className = 'font-mono text-xl sm:text-2xl font-black text-rose-400 leading-none';
+          timeoutBanner.classList.remove('hidden');
+          const phaseKey = `${g.phaseStartedAt}_${g.phase}`;
+          if (timeoutBeepPlayedForPhase !== phaseKey) {
+            timeoutBeepPlayedForPhase = phaseKey;
+            playSound('timeout');
+          }
+        } else if (remainingSec <= 10) {
+          timerDisplay.className = 'font-mono text-xl sm:text-2xl font-black text-amber-400 leading-none';
+          timeoutBanner.classList.add('hidden');
+        } else {
+          timerDisplay.className = 'font-mono text-xl sm:text-2xl font-black text-white leading-none';
+          timeoutBanner.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 13. SYNCHRONIZED SPECIAL REACTION ANIMATIONS & WINNER CELEBRATION
+      // =========================================================================
+      function checkEventsAndWinner() {
+        if (!state.game) return;
+        const ev = state.game.lastEvent;
+        if (ev && ev.id && ev.id !== lastProcessedEventId) {
+          lastProcessedEventId = ev.id;
+          triggerReactionOverlay(ev);
+        }
+
+        if (state.status === 'ended' && !winnerOverlayDismissedForGame) {
+          // Eğer siyah kart animasyonu oynuyorsa 1.8 sn sonra kazanan ekranını aç
+          const delay = (ev && ev.type === 'black') ? 1900 : 450;
+          setTimeout(() => {
+            if (state.status === 'ended' && !winnerOverlayDismissedForGame) {
+              showWinnerOverlay();
+            }
+          }, delay);
+        }
+      }
+
+      function triggerReactionOverlay(ev) {
+        const overlay = document.getElementById('reactionOverlay');
+        const card = document.getElementById('reactionCard');
+        const emoji = document.getElementById('reactionEmoji');
+        const title = document.getElementById('reactionTitle');
+        const subtitle = document.getElementById('reactionSubtitle');
+
+        card.className = 'relative z-10 text-center max-w-xl w-full p-8 sm:p-10 rounded-3xl border-2 shadow-2xl';
+
+        if (ev.type === 'neutral') {
+          playSound('neutral');
+          card.classList.add('bg-[#efe2c6]', 'border-[#b89f72]', 'text-[#3f2e18]', 'anim-neutral');
+          emoji.textContent = '😅';
+          title.textContent = 'İyi denemeydi :(';
+          subtitle.textContent = `Boş kart (${ev.cardWord}) açıldı! Sıra diğer takıma geçti.`;
+        } else if (ev.type === 'opponent') {
+          playSound('opponent');
+          card.classList.add('bg-gradient-to-br', 'from-amber-500', 'to-orange-600', 'border-amber-200', 'text-white', 'anim-opponent');
+          emoji.textContent = '🤣';
+          title.textContent = 'hahahha enayi';
+          subtitle.textContent = `Rakip takımın kartını (${ev.cardWord}) açtın! Sıra rakibe geçti.`;
+        } else if (ev.type === 'black') {
+          playSound('black');
+          card.classList.add('bg-zinc-950', 'border-yellow-400', 'text-yellow-300', 'anim-black');
+          emoji.textContent = '💀';
+          title.textContent = 'zaaaa malll';
+          subtitle.textContent = `Siyah kart (${ev.cardWord}) açıldı! Anında elendiniz!`;
+        } else {
+          return;
+        }
+
+        overlay.classList.remove('hidden');
+        if (reactionTimeout) clearTimeout(reactionTimeout);
+        reactionTimeout = setTimeout(() => {
+          window.dismissReactionOverlay();
+        }, 2400);
+      }
+
+      window.dismissReactionOverlay = function () {
+        if (reactionTimeout) {
+          clearTimeout(reactionTimeout);
+          reactionTimeout = null;
+        }
+        document.getElementById('reactionOverlay').classList.add('hidden');
+      };
+
+      function showWinnerOverlay() {
+        if (!state.game || !state.game.winner) return;
+        playSound('victory');
+        window.dismissReactionOverlay();
+
+        const isRed = state.game.winner === 'red';
+        const overlay = document.getElementById('winnerOverlay');
+        const card = document.getElementById('winnerCard');
+        const teamName = document.getElementById('winnerTeamName');
+        const reasonText = document.getElementById('winnerReasonText');
+
+        card.className = `relative z-10 glass rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center border-2 shadow-2xl ${isRed ? 'border-rose-400 glow-red' : 'border-blue-400 glow-blue'}`;
+        teamName.className = `font-display text-4xl sm:text-5xl font-black tracking-tight mb-3 ${isRed ? 'text-rose-400' : 'text-blue-400'}`;
+        teamName.textContent = isRed ? '🔴 GERİZEKALILAR' : '🔵 ZEKALILAR';
+        reasonText.textContent = state.game.winReason || 'Tebrikler, oyunu kazandınız!';
+
+        overlay.classList.remove('hidden');
+        startConfetti(isRed ? ['#f43f5e', '#fb7185', '#facc15', '#ffffff'] : ['#3b82f6', '#60a5fa', '#38bdf8', '#ffffff']);
+      }
+
+      function hideWinnerOverlay() {
+        document.getElementById('winnerOverlay').classList.add('hidden');
+        stopConfetti();
+      }
+
+      window.openWinnerOverlayFromBoard = function () {
+        winnerOverlayDismissedForGame = false;
+        showWinnerOverlay();
+      };
+
+      window.inspectBoardFromWinner = function () {
+        playSound('click');
+        winnerOverlayDismissedForGame = true;
+        hideWinnerOverlay();
+      };
+
+      window.startNewGameFromWinner = function () {
+        playSound('click');
+        winnerOverlayDismissedForGame = false;
+        hideWinnerOverlay();
+        if (mode === 'online' && socket) {
+          socket.emit('game:newRound');
+        } else {
+          startLocalRound();
+        }
+      };
+
+      window.returnToLobbyFromWinner = function () {
+        playSound('click');
+        winnerOverlayDismissedForGame = false;
+        hideWinnerOverlay();
+        if (mode === 'online' && socket) {
+          socket.emit('game:returnToLobby');
+        } else {
+          state.status = 'lobby';
+          state.game = null;
+          syncViewFromState();
+        }
+      };
+
+      // =========================================================================
+      // 14. RESPONSIVE CONFETTI CELEBRATION CANVAS
+      // =========================================================================
+      function startConfetti(palette) {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.classList.remove('hidden');
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+
+        const particles = Array.from({ length: 130 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 6 + Math.random() * 8,
+          h: 8 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        }));
+
+        const loop = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > canvas.height + 20) {
+              p.y = -20;
+              p.x = Math.random() * canvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          confettiAnimId = requestAnimationFrame(loop);
+        };
+
+        stopConfetti();
+        canvas.classList.remove('hidden');
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+
+      function stopConfetti() {
+        if (confettiAnimId) {
+          cancelAnimationFrame(confettiAnimId);
+          confettiAnimId = null;
+        }
+        const canvas = document.getElementById('confettiCanvas');
+        if (canvas) canvas.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 15. INITIALIZATION ON WINDOW LOAD
+      // =========================================================================
+      window.addEventListener('load', () => {
+        // Davet linkinden (?room=XXXX) gelindiyse oda kodunu otomatik doldur
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const invitedRoom = params.get('room');
+          if (invitedRoom) {
+            const cleanCode = sanitizeKey(invitedRoom).toUpperCase().slice(0, 4);
+            const codeInput = document.getElementById('joinRoomCodeInput');
+            if (codeInput && cleanCode) {
+              codeInput.value = cleanCode;
+              showToast(`Oda ${cleanCode} davet linki algılandı! İsmini yazıp Odaya Gir'e bas.`, 'info');
+            }
+          }
+        } catch (e) {}
+
+        initRenderSocket();
+      });
+    })();
+  </script>
+</body>
+</html>
